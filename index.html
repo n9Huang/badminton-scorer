@@ -3,85 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>羽球姿勢計分測試</title>
+<title>羽球姿勢計分</title>
 <style>
-:root{--bg:#0e1512;--ink:#eef4f0;--l:#3ddc97;--r:#ffb547;--dim:#8a9a92}
+:root{--blue:#2f6fe4;--red:#e5484d;--srv:#ffd23f;--det:#39e07a;--bg:#0e1512;--ink:#fff}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-#app{position:fixed;inset:0;display:grid;grid-template-columns:1fr minmax(0,2.2fr) 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-body.play #app{grid-template-columns:1fr 1fr;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;touch-action:manipulation;border-radius:18px;transition:box-shadow .15s;--c:var(--l)}
-#R{--c:var(--r)}
-.side .num{font-size:clamp(64px,16vw,180px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--c)}
-body.play .side .num{font-size:clamp(96px,30vw,320px)}
-.side .lbl{color:var(--dim);font-size:13px}
-.bar{width:70%;height:10px;border-radius:5px;background:#ffffff18;overflow:hidden;color:var(--c)}
-.bar i{display:block;height:100%;width:0;background:currentColor}
-.state{font-size:13px;height:18px;color:var(--dim)}
-/* 偵測外框：none 沒人 / seen 有人 / hold 手勢中 / fire 剛加分 */
-.side[data-s=none]{box-shadow:inset 0 0 0 2px #ffffff14}
-.side[data-s=seen]{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,transparent)}
-.side[data-s=hold]{box-shadow:inset 0 0 0 10px var(--c),0 0 28px color-mix(in srgb,var(--c) 60%,transparent)}
-.side[data-s=fire]{box-shadow:inset 0 0 0 16px var(--c),0 0 48px var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
-#stage{position:relative;background:#000;overflow:hidden}
-body.play #stage{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
-#mir{position:absolute;inset:0;transform:scaleX(-1)}
-#mir video,#mir canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#hud{position:absolute;left:6px;top:6px;font:12px/1.35 ui-monospace,monospace;background:#000a;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre}
-#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:#fff;pointer-events:none;text-shadow:0 1px 3px #000}
-#confirm{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000c;gap:8px;text-align:center;z-index:7}
-#confirm b{font-size:clamp(36px,8vw,80px)}
-#confirm small{color:#ccc;font-size:16px}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);padding:24px;text-align:center;z-index:9}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#ffffff1c;color:var(--ink)}
-button.go{background:var(--l);color:#06210f;font-size:18px;padding:0 28px}
-#tools{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));display:flex;gap:6px;z-index:5;flex-wrap:wrap;justify-content:flex-end}
-#tools button{min-height:36px;padding:0 10px;font-size:13px;background:#000a}
-#tools .go{background:var(--l);color:#06210f}
-body.play .setOnly{display:none}body:not(.play) .playOnly{display:none}
-#panel{position:fixed;right:6px;bottom:50px;width:min(320px,90vw);max-height:80vh;overflow:auto;background:#17211c;border-radius:12px;padding:12px;display:none;z-index:6;font-size:13px}
-#panel label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
-#panel input[type=range]{flex:1}
-#log{margin-top:8px;font:11px/1.4 ui-monospace,monospace;color:#bcd;white-space:pre-wrap;max-height:30vh;overflow:auto}
-.portrait{display:none}
-@media (orientation:portrait){.portrait{display:block;color:var(--r)}}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#ffffff22;color:#fff}
+button.on{background:#fff;color:#111}
+button.go{background:var(--det);color:#06210f}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="setup">
+
+<!-- 開始畫面 -->
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);padding:24px;text-align:center;z-index:20}
+#start p{max-width:560px;color:#9fb0a8}
+</style>
 <div id="start">
-  <h1 style="font-size:24px">羽球姿勢計分 · 測試版</h1>
-  <p style="max-width:540px;color:var(--dim)">手機橫放在球場側邊（網柱附近最好），高約 1～1.5 公尺，前鏡頭朝向球場。<br>贏球的人<b>雙手舉高過頭</b>，維持 1.5 秒 = 那一邊 +1。<br>雙手在頭上<b>交叉成 X</b>，維持 1.5 秒 = 取消／回上一分。</p>
-  <p class="portrait">請把手機轉成橫向</p>
+  <h1 style="font-size:24px">羽球姿勢計分</h1>
+  <p>手機橫放在球場側邊（網柱附近），前鏡頭朝向球場。<br>贏球的人<b style="color:#fff">雙手舉高過頭</b> 1.5 秒 = 那一邊 +1；<b style="color:#fff">頭上交叉 X</b> 1.5 秒 = 回上一分。</p>
   <button class="go" id="goBtn">開啟相機</button>
-  <p id="loadMsg" style="color:var(--dim);font-size:13px"></p>
+  <p id="loadMsg" style="font-size:13px"></p>
 </div>
 
-<div id="app">
-  <div class="side" id="L" data-s="none"><div class="lbl">左邊</div><div class="num">0</div><div class="bar"><i></i></div><div class="state"></div></div>
-  <div id="stage">
-    <div id="mir"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div>
-    <div id="hud"></div>
-    <div id="hint"></div>
+<!-- 計分板 -->
+<style>
+#board{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff}
+.half{position:relative;display:grid;grid-template-rows:1fr 1fr;touch-action:manipulation;transition:box-shadow .15s}
+.half.blue{background:var(--blue)}.half.red{background:var(--red)}
+.cell{display:flex;align-items:center;padding:0 max(34px,env(safe-area-inset-right)) 0 max(34px,env(safe-area-inset-left))}
+.cell.top{border-bottom:2px dashed #ffffff55}
+#hL .cell{justify-content:flex-start}#hR .cell{justify-content:flex-end}
+.ltr{font-size:clamp(28px,7vw,64px);font-weight:900;color:#111;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%}
+.ltr.srv{background:var(--srv)}
+.ltr.rcv{box-shadow:0 0 0 4px #ffffffcc}
+.num{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(120px,34vw,360px);font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 4px 18px #0003}
+.half.srv::after{content:"";position:absolute;inset:14px;border:6px solid var(--srv);border-radius:16px;pointer-events:none}
+.half[data-s=seen]{box-shadow:inset 0 0 0 4px var(--det)}
+.half[data-s=hold]{box-shadow:inset 0 0 0 12px var(--det),inset 0 0 40px var(--det)}
+.half[data-s=fire]{box-shadow:inset 0 0 0 20px var(--det),inset 0 0 120px var(--det)}
+.det{position:absolute;left:20%;right:20%;bottom:max(14px,env(safe-area-inset-bottom));height:8px;border-radius:4px;background:#0003;overflow:hidden;pointer-events:none}
+.det i{display:block;height:100%;width:0;background:var(--det)}
+.st{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center;font-size:13px;color:#ffffffcc;pointer-events:none}
+#games{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#111;color:#fff;font-weight:700;padding:2px 10px;border-radius:8px;font-size:14px;z-index:3;pointer-events:none}
+#tools{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+#tools button{min-height:40px;padding:0 12px;background:#111c}
+</style>
+<div id="board">
+  <div class="half" id="hL"><div class="cell top"><span class="ltr"></span></div><div class="cell bot"><span class="ltr"></span></div><div class="num">0</div><div class="det"><i></i></div><div class="st"></div></div>
+  <div class="half" id="hR"><div class="cell top"><span class="ltr"></span></div><div class="cell bot"><span class="ltr"></span></div><div class="num">0</div><div class="det"><i></i></div><div class="st"></div></div>
+</div>
+<div id="games"></div>
+<div id="tools"><button id="undoBtn">↶</button><button id="setBtn">⚙</button><button id="camBtn">📷</button></div>
+
+<!-- 相機設定畫面 -->
+<style>
+#stage{position:fixed;inset:0;background:#000;z-index:10}
+body:not(.setup) #stage{left:0;top:0;width:2px;height:2px;inset:auto;opacity:.01;pointer-events:none}
+#mir{position:absolute;inset:0;transform:scaleX(-1)}
+#mir video,#mir canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#hud{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));font:12px/1.35 ui-monospace,monospace;background:#000a;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre}
+#hint{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:8px;font-size:15px;font-weight:600;pointer-events:none;text-align:center}
+#sbar{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+#sbar button{background:#000b}#sbar .go{background:var(--det)}
+#sbar label{display:flex;align-items:center;gap:6px;background:#000b;border-radius:10px;padding:0 10px;font-size:13px}
+body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none}
+</style>
+<div id="stage">
+  <div id="mir"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div>
+  <div id="hud"></div>
+  <div id="hint"></div>
+  <div id="sbar">
+    <button id="lineBtn">重設分界線</button>
+    <button id="polyBtn">重設場地範圍</button>
+    <button id="skipBtn">不限範圍</button>
+    <label>最小人體 <input type="range" id="sMin" min="0" max="0.25" step="0.005"><span id="vMin"></span></label>
+    <button id="playBtn" class="go">開始比賽 ▶</button>
   </div>
-  <div class="side" id="R" data-s="none"><div class="lbl">右邊</div><div class="num">0</div><div class="bar"><i></i></div><div class="state"></div></div>
 </div>
-<div id="confirm"><b id="cText"></b><small id="cSub"></small><button id="cCancel">取消</button></div>
 
-<div id="tools">
-  <button id="lineBtn" class="setOnly">重設分界線</button>
-  <button id="playBtn" class="setOnly go">開始比賽 ▶</button>
-  <button id="camBtn" class="playOnly">📷 設定</button>
-  <button id="undoBtn">↶ 上一分</button><button id="resetBtn">歸零</button><button id="setBtn">⚙</button>
-</div>
+<!-- 確認／局末 -->
+<style>
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000c;gap:10px;text-align:center;z-index:15}
+.ov b{font-size:clamp(36px,8vw,80px)}
+.ov small{color:#ccc;font-size:16px}
+.ov .row{display:flex;gap:8px}
+</style>
+<div class="ov" id="confirm"><b id="cText"></b><small id="cSub"></small><button id="cCancel">取消</button></div>
+<div class="ov" id="over"><b id="oText"></b><small id="oSub"></small><div class="row"><button id="oUndo">↶ 回上一分</button><button id="oNext" class="go">下一局（換邊）</button></div></div>
+
+<!-- 設定面板 -->
+<style>
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;overflow:auto;background:#17211c;border-radius:14px;padding:14px;display:none;z-index:16;font-size:14px}
+#panel h3{font-size:14px;color:#9fb0a8;margin:10px 0 6px}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+#panel label.sl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+#panel input[type=range]{flex:1}
+#log{margin-top:8px;font:11px/1.4 ui-monospace,monospace;color:#bcd;white-space:pre-wrap;max-height:22vh;overflow:auto}
+</style>
 <div id="panel">
-  <label>維持秒數 <input type="range" id="sHold" min="0.5" max="3" step="0.1"><span id="vHold"></span></label>
-  <label>確認倒數 <input type="range" id="sConf" min="0" max="5" step="1"><span id="vConf"></span></label>
-  <label>冷卻秒數 <input type="range" id="sCool" min="0" max="6" step="0.5"><span id="vCool"></span></label>
-  <label>偵測頻率 fps <input type="range" id="sFps" min="2" max="30" step="1"><span id="vFps"></span></label>
-  <label>信心門檻 <input type="range" id="sVis" min="0.2" max="0.9" step="0.05"><span id="vVis"></span></label>
-  <label>模型 <select id="sModel" style="font:inherit"><option value="full">full（遠距較準）</option><option value="lite">lite（較省電）</option><option value="heavy">heavy（最準最慢）</option></select></label>
-  <label>顯示骨架 <input type="checkbox" id="sSkel"></label>
+  <h3>比賽</h3>
+  <div class="row">分數 <button data-k="mode" data-v="15">15</button><button data-k="mode" data-v="21">21</button>　<button data-k="doubles" data-v="0">單打</button><button data-k="doubles" data-v="1">雙打</button></div>
+  <div class="row">先發球 <button data-srv="blue">藍</button><button data-srv="red">紅</button><small style="color:#9fb0a8">（0:0 時可改）</small></div>
+  <div class="row"><button id="swapBtn">換邊</button><button id="flipBtn">站位上下對調</button><button id="newBtn">新比賽</button></div>
+  <h3>偵測</h3>
+  <label class="sl">維持秒數 <input type="range" id="sHold" min="0.5" max="3" step="0.1"><span id="vHold"></span></label>
+  <label class="sl">確認倒數 <input type="range" id="sConf" min="0" max="5" step="1"><span id="vConf"></span></label>
+  <label class="sl">冷卻秒數 <input type="range" id="sCool" min="0" max="6" step="0.5"><span id="vCool"></span></label>
+  <label class="sl">偵測頻率 fps <input type="range" id="sFps" min="2" max="30" step="1"><span id="vFps"></span></label>
+  <label class="sl">信心門檻 <input type="range" id="sVis" min="0.2" max="0.9" step="0.05"><span id="vVis"></span></label>
+  <div class="row">模型 <select id="sModel"><option value="full">full（遠距較準）</option><option value="lite">lite（省電）</option><option value="heavy">heavy（最準最慢）</option></select></div>
+  <div class="row"><button id="closeBtn" class="go">關閉</button></div>
   <div id="log"></div>
 </div>
 
@@ -90,65 +124,141 @@ import {FilesetResolver,PoseLandmarker} from "https://cdn.jsdelivr.net/npm/@medi
 {
 const $=id=>document.getElementById(id);
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
-const KEY='bgs-v2';
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
-const saved=load();
-const cfg=Object.assign({hold:1.5,conf:3,cool:3,fps:10,vis:0.5,skel:true,model:'full'},saved.cfg||{});
-// 分界線：兩個點，顯示座標（已鏡像），以影像內容區域 0~1 表示
-let line=saved.line||[{x:.5,y:0},{x:.5,y:1}];
-let pickA=null;            // 設定中：第一個點
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,line}))}catch(e){}};
-const score={L:0,R:0};const history=[];
-let landmarker=null,lastRun=0,fpsReal=0,poses=[],lastInfer=0;
-const track={L:{g:null,since:0,seen:0},R:{g:null,since:0,seen:0}};
-let pending=null,coolUntil=0,fire={L:0,R:0};
-const GAP=350;
+const KEY='bgs-v3';
+const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+const cfg=Object.assign({hold:1.5,conf:3,cool:3,fps:10,vis:0.5,model:'full',minSize:0.06},saved.cfg||{});
+const M=Object.assign({mode:21,doubles:1,flip:false},saved.M||{});
+let line=saved.line||null;     // [{x,y},{x,y}] 顯示座標
+let poly=saved.poly||null;     // 4 點場地範圍，null = 不限
+let pick=[],step='line';       // 設定步驟：line → poly → done
+const fresh=()=>({score:{blue:0,red:0},server:'blue',pos:{blue:{R:'A',L:'B'},red:{R:'A',L:'B'}},games:{blue:0,red:0},left:'blue',over:null});
+let S=saved.S||fresh();
+const hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,M,line,poly,S}))}catch(e){}};
+const other=t=>t==='blue'?'red':'blue';
+const NAME={blue:'藍方',red:'紅方'};
+const teamAt=side=>side==='L'?S.left:other(S.left);
 
-function log(s){const t=new Date().toLocaleTimeString();const el=$('log');el.textContent=`${t} ${s}\n`+el.textContent.slice(0,3000)}
-function render(){$('L').querySelector('.num').textContent=score.L;$('R').querySelector('.num').textContent=score.R}
-function addPoint(side,src){history.push({...score});score[side]++;render();fire[side]=performance.now()+700;log(`${side==='L'?'左':'右'} +1（${src}）→ ${score.L}:${score.R}`);beep(880)}
-function undo(src){if(!history.length)return;Object.assign(score,history.pop());render();log(`回上一分（${src}）→ ${score.L}:${score.R}`);beep(330)}
+function log(s){const el=$('log');el.textContent=`${new Date().toLocaleTimeString()} ${s}\n`+el.textContent.slice(0,3000)}
 let actx=null;
 function beep(f){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.15)}catch(e){}}
 
-// ---- 設定面板 ----
-const bind=(id,key)=>{const s=$('s'+id),v=$('v'+id);s.value=cfg[key];v.textContent=cfg[key];s.oninput=()=>{cfg[key]=parseFloat(s.value);v.textContent=s.value;save()}};
-bind('Hold','hold');bind('Conf','conf');bind('Cool','cool');bind('Fps','fps');bind('Vis','vis');
-$('sSkel').checked=cfg.skel;$('sSkel').onchange=e=>{cfg.skel=e.target.checked;save()};
-$('sModel').value=cfg.model;$('sModel').onchange=async e=>{cfg.model=e.target.value;save();await loadModel()};
-$('setBtn').onclick=()=>{const p=$('panel');p.style.display=p.style.display==='block'?'none':'block'};
-$('undoBtn').onclick=()=>undo('按鈕');
-$('resetBtn').onclick=()=>{history.push({...score});score.L=score.R=0;render();log('歸零')};
-$('L').onclick=()=>addPoint('L','點擊');$('R').onclick=()=>addPoint('R','點擊');
-$('cCancel').onclick=()=>cancelPending('按鈕');
-$('playBtn').onclick=()=>{document.body.classList.add('play');$('panel').style.display='none';log('比賽模式')};
-$('camBtn').onclick=()=>{document.body.classList.remove('play');log('設定模式')};
-$('lineBtn').onclick=()=>{pickA=null;line=null;hint()};
+// ================= 計分規則 =================
+const fire={L:0,R:0};
+function rally(team,src){
+  if(S.over)return;
+  hist.push({s:JSON.stringify(S),team});
+  if(team===S.server){S.score[team]++;if(M.doubles){const p=S.pos[team];[p.R,p.L]=[p.L,p.R]}}
+  else{S.score[team]++;S.server=team}
+  const s=S.score[team],o=S.score[other(team)],cap=M.mode==21?30:21;
+  if((s>=M.mode&&s-o>=2)||s>=cap){S.over=team;S.games[team]++}
+  fire[S.left===team?'L':'R']=performance.now()+700;
+  log(`${NAME[team]} +1（${src}）→ 藍 ${S.score.blue} : 紅 ${S.score.red}`);beep(880);save();render();
+}
+function undo(src){const h=hist.pop();if(!h)return;S=JSON.parse(h.s);log(`回上一分（${src}）`);beep(330);save();render()}
+function minus(team,src){
+  const h=hist[hist.length-1];
+  if(h&&h.team===team)undo(src);else{log(`${NAME[team]}：只能減掉最後一分`);beep(200)}
+}
+function nextGame(){
+  const w=S.over;hist.push({s:JSON.stringify(S),team:null});
+  S.score={blue:0,red:0};S.server=w;S.pos={blue:{R:'A',L:'B'},red:{R:'A',L:'B'}};S.left=other(S.left);S.over=null;
+  log('下一局，換邊');save();render();
+}
+// 站位：team 的 R/L 場在螢幕上是上還是下
+function cellOf(side,court){let top=side==='L'?court==='L':court==='R';if(M.flip)top=!top;return top?'top':'bot'}
 
-// 影像在畫面中的實際區域（object-fit:contain 會留黑邊）
+function render(){
+  const srvCourt=S.score[S.server]%2===0?'R':'L';
+  for(const side of ['L','R']){
+    const t=teamAt(side),h=$('h'+side);
+    h.className=`half ${t}${S.server===t&&!S.over?' srv':''}`;
+    h.querySelector('.num').textContent=S.score[t];
+    const cells={top:h.querySelector('.top .ltr'),bot:h.querySelector('.bot .ltr')};
+    for(const c of Object.values(cells)){c.textContent='';c.className='ltr'}
+    if(M.doubles){
+      for(const court of ['R','L'])cells[cellOf(side,court)].textContent=S.pos[t][court];
+    }else cells[cellOf(side,srvCourt)].textContent='A';
+    const mark=cells[cellOf(side,srvCourt)];
+    if(!S.over)mark.classList.add(t===S.server?'srv':'rcv');
+  }
+  $('games').textContent=`局數 藍 ${S.games.blue} : ${S.games.red} 紅`;
+  if(S.over){
+    const w=S.over,match=S.games[w]>=2;
+    $('oText').textContent=`${NAME[w]}贏得${match?'比賽':'本局'}`;
+    $('oSub').textContent=`藍 ${S.score.blue} : ${S.score.red} 紅`;
+    $('oNext').textContent=match?'新比賽':'下一局（換邊）';
+    $('over').style.display='flex';
+  }else $('over').style.display='none';
+  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',String(M[b.dataset.k])===b.dataset.v));
+  document.querySelectorAll('[data-srv]').forEach(b=>b.classList.toggle('on',S.server===b.dataset.srv));
+  $('flipBtn').classList.toggle('on',M.flip);
+}
+
+// ================= 觸控 =================
+function bindTap(el,side){
+  let t=null,lp=null,longDone=false;
+  const clr=()=>{clearTimeout(lp);lp=null};
+  el.addEventListener('pointerdown',()=>{longDone=false;lp=setTimeout(()=>{longDone=true;minus(teamAt(side),'長按')},600)});
+  el.addEventListener('pointerup',()=>{clr();if(longDone)return;
+    if(t){clearTimeout(t);t=null;minus(teamAt(side),'雙擊')}
+    else t=setTimeout(()=>{t=null;rally(teamAt(side),'點擊')},260)});
+  el.addEventListener('pointercancel',clr);el.addEventListener('pointerleave',clr);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+bindTap($('hL'),'L');bindTap($('hR'),'R');
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+$('undoBtn').onclick=()=>undo('按鈕');
+$('setBtn').onclick=()=>{$('panel').style.display='block'};
+$('closeBtn').onclick=()=>{$('panel').style.display='none'};
+$('camBtn').onclick=()=>{document.body.classList.add('setup');hint()};
+$('playBtn').onclick=()=>{document.body.classList.remove('setup');log('比賽模式')};
+$('oUndo').onclick=()=>undo('局末');
+$('oNext').onclick=()=>{if(S.games[S.over]>=2){S=fresh();hist.length=0;save();render()}else nextGame()};
+$('cCancel').onclick=()=>cancelPending('按鈕');
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M[b.dataset.k]=+b.dataset.v;save();render()});
+document.querySelectorAll('[data-srv]').forEach(b=>b.onclick=()=>{if(S.score.blue||S.score.red){log('比賽中不能改先發球');return}S.server=b.dataset.srv;save();render()});
+$('swapBtn').onclick=()=>{S.left=other(S.left);save();render();log('換邊')};
+$('flipBtn').onclick=()=>{M.flip=!M.flip;save();render()};
+$('newBtn').onclick=()=>{const srv=S.server,left=S.left;hist.push({s:JSON.stringify(S),team:null});S=fresh();S.server=srv;S.left=left;save();render();log('新比賽')};
+
+const bind=(id,key)=>{const s=$('s'+id),v=$('v'+id);s.value=cfg[key];v.textContent=cfg[key];s.oninput=()=>{cfg[key]=parseFloat(s.value);v.textContent=s.value;save()}};
+bind('Hold','hold');bind('Conf','conf');bind('Cool','cool');bind('Fps','fps');bind('Vis','vis');bind('Min','minSize');
+$('sModel').value=cfg.model;$('sModel').onchange=async e=>{cfg.model=e.target.value;save();await loadModel()};
+
+// ================= 相機設定 =================
+step=line?(poly?'done':'poly'):'line';
+function hint(){
+  $('hint').textContent=step==='line'?`① 點球網兩端（網柱底部）${pick.length}/2`
+    :step==='poly'?`② 點自己場地的四個角 ${pick.length}/4（或按「不限範圍」）`
+    :'設定完成 · 灰色骨架 = 被忽略的人';
+}
 function contentRect(){
   const r=$('stage').getBoundingClientRect(),vw=vid.videoWidth||16,vh=vid.videoHeight||9,sc=Math.min(r.width/vw,r.height/vh);
   const w=vw*sc,h=vh*sc;return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};
 }
-$('stage').onclick=e=>{
-  if(document.body.classList.contains('play'))return;
+$('mir').onclick=e=>{
   const c=contentRect(),p={x:(e.clientX-c.x)/c.w,y:(e.clientY-c.y)/c.h};
-  if(p.x<0||p.x>1||p.y<0||p.y>1)return;
-  if(!pickA){pickA=p;line=null}
-  else{line=[pickA,p].sort((a,b)=>a.y-b.y);pickA=null;save();log('分界線已設定')}
+  if(p.x<0||p.x>1||p.y<0||p.y>1||step==='done')return;
+  pick.push(p);
+  if(step==='line'&&pick.length===2){line=pick.slice().sort((a,b)=>a.y-b.y);pick=[];step=poly?'done':'poly';save()}
+  else if(step==='poly'&&pick.length===4){poly=pick.slice();pick=[];step='done';save()}
   hint();
 };
-function hint(){$('hint').textContent=line?'分界線已設定 · 可按「開始比賽」':pickA?'再點球網另一端（另一根網柱底部）':'點球網一端（網柱底部）'}
+$('lineBtn').onclick=()=>{line=null;pick=[];step='line';hint()};
+$('polyBtn').onclick=()=>{poly=null;pick=[];step=line?'poly':'line';hint()};
+$('skipBtn').onclick=()=>{poly=null;pick=[];step=line?'done':'line';save();hint()};
 
-// ---- 模型與相機 ----
 async function loadModel(){
   $('loadMsg').textContent='載入模型中…';
   const files=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
   const url=`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${cfg.model}/float16/1/pose_landmarker_${cfg.model}.task`;
-  const opts=d=>({baseOptions:{modelAssetPath:url,delegate:d},runningMode:'VIDEO',numPoses:4,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+  const opts=d=>({baseOptions:{modelAssetPath:url,delegate:d},runningMode:'VIDEO',numPoses:6,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
   try{landmarker=await PoseLandmarker.createFromOptions(files,opts('GPU'));log(`模型 ${cfg.model}（GPU）`)}
   catch(e){landmarker=await PoseLandmarker.createFromOptions(files,opts('CPU'));log(`模型 ${cfg.model}（CPU）`)}
 }
+let landmarker=null,lastRun=0,fpsReal=0,poses=[],lastInfer=0;
 $('goBtn').onclick=async()=>{
   try{
     $('goBtn').disabled=true;beep(1);
@@ -156,14 +266,15 @@ $('goBtn').onclick=async()=>{
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
     vid.srcObject=stream;await vid.play();
     await loadModel();
-    try{await navigator.wakeLock?.request('screen');log('螢幕常亮已開啟')}catch(e){log('無法開啟螢幕常亮')}
-    $('start').style.display='none';hint();
-    requestAnimationFrame(loop);
+    try{await navigator.wakeLock?.request('screen')}catch(e){log('無法開啟螢幕常亮')}
+    $('start').style.display='none';
+    if(step==='done')document.body.classList.remove('setup');
+    hint();requestAnimationFrame(loop);
   }catch(e){$('loadMsg').textContent='失敗：'+e.message+'（需要 HTTPS 並允許相機）';$('goBtn').disabled=false}
 };
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){try{await navigator.wakeLock?.request('screen')}catch(e){}try{await vid.play()}catch(e){}}});
 
-// ---- 姿勢判斷 ----
+// ================= 姿勢判斷 =================
 const vis=(p,i,t)=>(p[i].visibility??1)>=t;
 function classify(p){
   if(![0,11,12,13,14,15,16].every(i=>vis(p,i,cfg.vis)))return null;
@@ -176,72 +287,75 @@ function classify(p){
   if(!crossed&&Math.abs(wL.x-wR.x)>sw*.9)return 'Y';
   return null;
 }
-// 站位點：優先用腳踝（跟球網在同一個地面），再退回臀部、肩膀。回傳顯示座標
 function footOf(p){
-  const pick=(a,b,t)=>{const A=vis(p,a,t),B=vis(p,b,t);if(A&&B)return {x:(p[a].x+p[b].x)/2,y:Math.max(p[a].y,p[b].y)};if(A)return p[a];if(B)return p[b];return null};
-  const q=pick(27,28,.5)||pick(23,24,.3)||pick(11,12,0);
+  const pk=(a,b,t)=>{const A=vis(p,a,t),B=vis(p,b,t);if(A&&B)return {x:(p[a].x+p[b].x)/2,y:Math.max(p[a].y,p[b].y)};if(A)return p[a];if(B)return p[b];return null};
+  const q=pk(27,28,.5)||pk(23,24,.3)||pk(11,12,0);
   return {x:1-q.x,y:q.y};
 }
+// 人體大小：肩膀中點到臀部中點的距離（佔畫面高度比例），比全身高度穩定
+const sizeOf=p=>Math.hypot((p[11].x+p[12].x-p[23].x-p[24].x)/2,(p[11].y+p[12].y-p[23].y-p[24].y)/2);
+function inPoly(q,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>q.y)!==(b.y>q.y)&&q.x<(b.x-a.x)*(q.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function validOf(p){if(sizeOf(p)<cfg.minSize)return 'small';if(poly&&!inPoly(footOf(p),poly))return 'out';return 'ok'}
 function sideOf(p){
-  const f=footOf(p),L=line||[{x:.5,y:0},{x:.5,y:1}],[a,b]=L;
-  const dy=b.y-a.y;const lx=Math.abs(dy)<1e-3?(a.x+b.x)/2:a.x+(b.x-a.x)*(f.y-a.y)/dy;
+  const f=footOf(p),[a,b]=line||[{x:.5,y:0},{x:.5,y:1}],dy=b.y-a.y;
+  const lx=Math.abs(dy)<1e-3?(a.x+b.x)/2:a.x+(b.x-a.x)*(f.y-a.y)/dy;
   return f.x<lx?'L':'R';
 }
 
-function cancelPending(src){if(!pending)return;log(`取消 ${pending.side==='L'?'左':'右'} +1（${src}）`);pending=null;$('confirm').style.display='none';coolUntil=performance.now()+cfg.cool*1000;beep(330)}
-
-function step(now){
+// ================= 手勢 → 計分 =================
+const track={L:{g:null,since:0,seen:0},R:{g:null,since:0,seen:0}};
+let pending=null,coolUntil=0;const GAP=350;
+function cancelPending(src){if(!pending)return;log(`取消（${src}）`);pending=null;$('confirm').style.display='none';coolUntil=performance.now()+cfg.cool*1000;beep(330)}
+function stepDetect(now){
   const seen={L:new Set(),R:new Set()},count={L:0,R:0};
-  for(const p of poses){const s=sideOf(p);count[s]++;const g=classify(p);if(g)seen[s].add(g)}
+  for(const p of poses){if(validOf(p)!=='ok')continue;const s=sideOf(p);count[s]++;const g=classify(p);if(g)seen[s].add(g)}
   for(const s of ['L','R']){
-    const t=track[s];const g=seen[s].has('X')?'X':seen[s].has('Y')?'Y':null;
-    if(g){if(t.g!==g){t.g=g;t.since=now}t.seen=now}
-    else if(t.g&&now-t.seen>GAP){t.g=null}
+    const t=track[s],g=seen[s].has('X')?'X':seen[s].has('Y')?'Y':null;
+    if(g){if(t.g!==g){t.g=g;t.since=now}t.seen=now}else if(t.g&&now-t.seen>GAP)t.g=null;
   }
   const prog=s=>track[s].g?Math.min(1,(now-track[s].since)/(cfg.hold*1000)):0;
   if(pending){
     for(const s of ['L','R'])if(track[s].g==='X'&&prog(s)>=1){track[s].g=null;cancelPending('X 手勢');break}
     if(pending){
       $('cSub').textContent=`${Math.ceil((pending.until-now)/1000)} 秒後確認 · 雙手交叉 X 可取消`;
-      if(now>=pending.until){addPoint(pending.side,'手勢');pending=null;$('confirm').style.display='none';coolUntil=now+cfg.cool*1000}
+      if(now>=pending.until){const sd=pending.side;pending=null;$('confirm').style.display='none';coolUntil=now+cfg.cool*1000;rally(teamAt(sd),'手勢')}
     }
   }else if(now>=coolUntil){
     const yL=track.L.g==='Y'&&prog('L')>=1,yR=track.R.g==='Y'&&prog('R')>=1;
     const xAny=['L','R'].find(s=>track[s].g==='X'&&prog(s)>=1);
-    if(track.L.g==='Y'&&track.R.g==='Y'){/* 兩邊同時舉手：忽略 */}
-    else if(yL||yR){
-      const side=yL?'L':'R';track.L.g=track.R.g=null;
-      if(cfg.conf>0){pending={side,until:now+cfg.conf*1000};$('cText').textContent=`${side==='L'?'左邊':'右邊'} +1？`;$('confirm').style.display='flex';beep(660)}
-      else{addPoint(side,'手勢');coolUntil=now+cfg.cool*1000}
+    if(track.L.g==='Y'&&track.R.g==='Y'){}
+    else if((yL||yR)&&!S.over){
+      const side=yL?'L':'R',t=teamAt(side);track.L.g=track.R.g=null;
+      if(cfg.conf>0){pending={side,until:now+cfg.conf*1000};$('cText').textContent=`${NAME[t]} +1？`;$('cText').style.color=t==='blue'?'#7fa8ff':'#ff8a8d';$('confirm').style.display='flex';beep(660)}
+      else{coolUntil=now+cfg.cool*1000;rally(t,'手勢')}
     }else if(xAny){track[xAny].g=null;undo('X 手勢');coolUntil=now+cfg.cool*1000}
   }
   for(const s of ['L','R']){
-    const el=$(s),g=track[s].g;
-    el.dataset.s=now<fire[s]?'fire':g?'hold':count[s]?'seen':'none';
-    el.querySelector('.bar i').style.width=(prog(s)*100)+'%';
-    el.querySelector('.state').textContent=g==='Y'?'舉手中…':g==='X'?'交叉中…':now<coolUntil?'冷卻中':count[s]?`偵測到 ${count[s]} 人`:'';
+    const h=$('h'+s),g=track[s].g;
+    h.dataset.s=now<fire[s]?'fire':g?'hold':count[s]?'seen':'none';
+    h.querySelector('.det i').style.width=(prog(s)*100)+'%';
+    h.querySelector('.st').textContent=g==='Y'?'舉手中…':g==='X'?'交叉中…':now<coolUntil?'冷卻中':'';
   }
 }
 
-// ---- 繪圖（只在設定模式）----
+// ================= 設定畫面繪圖 =================
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function draw(){
-  const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio;
+  const D=devicePixelRatio,W=cv.width=cv.clientWidth*D,H=cv.height=cv.clientHeight*D;
   ctx.clearRect(0,0,W,H);
   const vw=vid.videoWidth||16,vh=vid.videoHeight||9,sc=Math.min(W/vw,H/vh),dw=vw*sc,dh=vh*sc,ox=(W-dw)/2,oy=(H-dh)/2;
-  // canvas 被 CSS 鏡像，所以顯示座標 x 要畫在 1-x
-  const X=x=>ox+(1-x)*dw,Y=y=>oy+y*dh,RX=x=>ox+x*dw;
-  ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.setLineDash([12,10]);
-  if(line){const [a,b]=line,dx=(b.x-a.x)/((b.y-a.y)||1e-3);ctx.beginPath();ctx.moveTo(X(a.x-dx*a.y),Y(0));ctx.lineTo(X(a.x+dx*(1-a.y)),Y(1));ctx.stroke()}
-  ctx.setLineDash([]);ctx.fillStyle='#fff';
-  for(const q of [pickA,...(line||[])])if(q){ctx.beginPath();ctx.arc(X(q.x),Y(q.y),10,0,7);ctx.fill()}
-  if(!cfg.skel)return;
+  const X=x=>ox+(1-x)*dw,Y=y=>oy+y*dh,RX=x=>ox+x*dw;   // X：顯示座標；RX：原始座標（canvas 已鏡像）
+  if(poly){ctx.fillStyle='#39e07a22';ctx.strokeStyle='#39e07a';ctx.lineWidth=3;ctx.beginPath();poly.forEach((q,i)=>i?ctx.lineTo(X(q.x),Y(q.y)):ctx.moveTo(X(q.x),Y(q.y)));ctx.closePath();ctx.fill();ctx.stroke()}
+  if(line){const [a,b]=line,k=(b.x-a.x)/((b.y-a.y)||1e-3);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(X(a.x-k*a.y),Y(0));ctx.lineTo(X(a.x+k*(1-a.y)),Y(1));ctx.stroke();ctx.setLineDash([])}
+  ctx.fillStyle='#ffd23f';for(const q of pick){ctx.beginPath();ctx.arc(X(q.x),Y(q.y),10*D,0,7);ctx.fill()}
   for(const p of poses){
-    const s=sideOf(p),g=classify(p),f=footOf(p);
-    ctx.strokeStyle=s==='L'?'#3ddc97':'#ffb547';ctx.lineWidth=g?7:3;
+    const v=validOf(p),s=sideOf(p),g=classify(p),f=footOf(p);
+    const col=v!=='ok'?'#888':teamAt(s)==='blue'?'#5b8cff':'#ff5c61';
+    ctx.strokeStyle=col;ctx.lineWidth=(g&&v==='ok'?7:3)*D/2;
     for(const [a,b] of BONES){ctx.beginPath();ctx.moveTo(RX(p[a].x),Y(p[a].y));ctx.lineTo(RX(p[b].x),Y(p[b].y));ctx.stroke()}
-    ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),9,0,7);ctx.fill();
-    if(g){ctx.save();ctx.scale(-1,1);ctx.font=`bold ${28*devicePixelRatio}px system-ui`;ctx.fillStyle='#fff';ctx.fillText(g,-RX(p[0].x)-10,Y(p[0].y)-30);ctx.restore()}
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),8*D,0,7);ctx.fill();
+    ctx.save();ctx.scale(-1,1);ctx.font=`bold ${14*D}px system-ui`;ctx.fillStyle='#fff';
+    ctx.fillText(`${sizeOf(p).toFixed(3)}${v==='small'?' 太小':v==='out'?' 範圍外':''}${g?' '+g:''}`,-RX(p[0].x)-30*D,Y(p[0].y)-20*D);ctx.restore();
   }
 }
 
@@ -250,12 +364,12 @@ function loop(now){
     const t0=performance.now();
     try{poses=landmarker.detectForVideo(vid,now).landmarks||[]}catch(e){}
     lastInfer=performance.now()-t0;fpsReal=fpsReal*.8+(1000/Math.max(1,now-lastRun))*.2;lastRun=now;
-    step(now);
-    if(!document.body.classList.contains('play')){draw();$('hud').textContent=`人數 ${poses.length}\n推論 ${lastInfer.toFixed(0)}ms\n實際 ${fpsReal.toFixed(1)}fps\n${vid.videoWidth}×${vid.videoHeight}`}
-  }else if(pending||now<coolUntil){step(now)}
+    stepDetect(now);
+    if(document.body.classList.contains('setup')){draw();$('hud').textContent=`人數 ${poses.length}\n推論 ${lastInfer.toFixed(0)}ms\n實際 ${fpsReal.toFixed(1)}fps`}
+  }else if(pending||now<coolUntil)stepDetect(now);
   requestAnimationFrame(loop);
 }
-render();
+render();hint();
 }
 </script>
 </body>

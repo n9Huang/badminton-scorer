@@ -57,6 +57,15 @@ button.go{background:var(--det);color:#06210f}
   <div class="half" id="hR"><div class="cell top"><span class="ltr"></span></div><div class="cell bot"><span class="ltr"></span></div><div class="num">0</div><div class="det"><i></i></div><div class="st"></div></div>
 </div>
 <div id="games"></div>
+<style>
+#who{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:#111e;border-radius:16px;padding:12px 14px;text-align:center;display:none;box-shadow:0 8px 30px #0006}
+#who div{font-weight:700;margin-bottom:8px}
+#who .row{display:flex;gap:8px}
+#who button{min-width:84px;border:3px solid transparent}
+#who [data-srv=blue]{background:var(--blue)}#who [data-srv=red]{background:var(--red)}
+#who button.on{border-color:var(--srv);color:#fff}
+</style>
+<div id="who"><div data-i="whoServes"></div><div class="row"><button data-srv="blue" data-i="blue"></button><button data-srv="red" data-i="red"></button></div></div>
 <div id="tools"><button id="undoBtn">↶</button><button id="setBtn">⚙</button><button id="camBtn">📷</button></div>
 
 <!-- 相機設定畫面 -->
@@ -107,7 +116,6 @@ body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none
 <div id="panel">
   <h3 data-i="match"></h3>
   <div class="row"><span data-i="points"></span> <button data-k="mode" data-v="15">15</button><button data-k="mode" data-v="21">21</button>　<button data-k="doubles" data-v="0" data-i="singles"></button><button data-k="doubles" data-v="1" data-i="doubles"></button></div>
-  <div class="row"><span data-i="firstServe"></span> <button data-srv="blue" data-i="blue"></button><button data-srv="red" data-i="red"></button><small style="color:#9fb0a8" data-i="only00"></small></div>
   <div class="row"><button id="swapBtn" data-i="swap"></button><button id="flipBtn" data-i="flip"></button><button id="newBtn" data-i="newMatch"></button></div>
   <h3 data-i="detect"></h3>
   <label class="sl"><span data-i="hold"></span> <input type="range" id="sHold" min="0.5" max="3" step="0.1"><span id="vHold"></span></label>
@@ -128,7 +136,7 @@ const LANG=(navigator.languages?.[0]||navigator.language||'en').toLowerCase().st
 const T={
 zh:{title:'羽球姿勢計分',intro:'手機橫放在球場側邊（網柱附近），前鏡頭朝向球場。<br>贏球的人<b>雙手舉高過頭</b> 1.5 秒 = 那一邊 +1；<b>頭上交叉 X</b> 1.5 秒 = 回上一分。',open:'開啟相機',
  resetLine:'重設分界線',resetPoly:'重設場地範圍',noPoly:'不限範圍',minBody:'最小人體',play:'開始比賽 ▶',cancel:'取消',undoPoint:'↶ 回上一分',
- match:'比賽',points:'分數',singles:'單打',doubles:'雙打',firstServe:'先發球',blue:'藍',red:'紅',only00:'（0:0 時可改）',swap:'換邊',flip:'站位上下對調',newMatch:'新比賽',
+ match:'比賽',points:'分數',singles:'單打',doubles:'雙打',whoServes:'誰先發球？',blue:'藍',red:'紅',swap:'換邊',flip:'站位上下對調',newMatch:'新比賽',
  detect:'偵測',hold:'維持秒數',conf:'確認倒數',cool:'冷卻秒數',fps:'偵測頻率 fps',vis:'信心門檻',model:'模型',mFull:'full（遠距較準）',mLite:'lite（省電）',mHeavy:'heavy（最準最慢）',close:'關閉',
  team_blue:'藍方',team_red:'紅方',games:'局數 藍 {b} : {r} 紅',score:'藍 {b} : {r} 紅',winGame:'{t}贏得本局',winMatch:'{t}贏得比賽',nextGame:'下一局（換邊）',
  raising:'舉手中…',crossing:'交叉中…',cooling:'冷卻中',confirmQ:'{t} +1？',confirmSub:'{n} 秒後確認 · 雙手交叉 X 可取消',
@@ -139,7 +147,7 @@ zh:{title:'羽球姿勢計分',intro:'手機橫放在球場側邊（網柱附近
  sTap:'點擊',sDbl:'雙擊',sLong:'長按',sBtn:'按鈕',sGesture:'手勢',sX:'X 手勢',sEnd:'局末'},
 en:{title:'Badminton Gesture Scorer',intro:'Place the phone sideways at the edge of the court (near the net post), front camera facing the court.<br>The rally winner <b>raises both arms overhead</b> for 1.5 s = +1 for that side; <b>crossed arms (X) overhead</b> for 1.5 s = undo last point.',open:'Open camera',
  resetLine:'Reset net line',resetPoly:'Reset court area',noPoly:'No area limit',minBody:'Min body size',play:'Start match ▶',cancel:'Cancel',undoPoint:'↶ Undo point',
- match:'Match',points:'Points',singles:'Singles',doubles:'Doubles',firstServe:'First serve',blue:'Blue',red:'Red',only00:'(only at 0:0)',swap:'Switch ends',flip:'Flip positions',newMatch:'New match',
+ match:'Match',points:'Points',singles:'Singles',doubles:'Doubles',whoServes:'Who serves first?',blue:'Blue',red:'Red',swap:'Switch ends',flip:'Flip positions',newMatch:'New match',
  detect:'Detection',hold:'Hold time (s)',conf:'Confirm countdown',cool:'Cooldown (s)',fps:'Detection fps',vis:'Confidence',model:'Model',mFull:'full (better at distance)',mLite:'lite (saves battery)',mHeavy:'heavy (most accurate, slowest)',close:'Close',
  team_blue:'Blue',team_red:'Red',games:'Games Blue {b} : {r} Red',score:'Blue {b} : {r} Red',winGame:'{t} wins the game',winMatch:'{t} wins the match',nextGame:'Next game (switch ends)',
  raising:'Arms up…',crossing:'Crossing…',cooling:'Cooldown',confirmQ:'{t} +1?',confirmSub:'Confirming in {n}s · cross arms (X) to cancel',
@@ -224,6 +232,7 @@ function render(){
   }else $('over').style.display='none';
   document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',String(M[b.dataset.k])===b.dataset.v));
   document.querySelectorAll('[data-srv]').forEach(b=>b.classList.toggle('on',S.server===b.dataset.srv));
+  $('who').style.display=!S.over&&!S.score.blue&&!S.score.red?'block':'none';
   $('flipBtn').classList.toggle('on',M.flip);
 }
 
@@ -250,10 +259,10 @@ $('oUndo').onclick=()=>undo(t('sEnd'));
 $('oNext').onclick=()=>{if(S.games[S.over]>=2){S=fresh();hist.length=0;save();render()}else nextGame()};
 $('cCancel').onclick=()=>cancelPending(t('sBtn'));
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M[b.dataset.k]=+b.dataset.v;save();render()});
-document.querySelectorAll('[data-srv]').forEach(b=>b.onclick=()=>{if(S.score.blue||S.score.red){log(t('lNoChange'));return}S.server=b.dataset.srv;save();render()});
+document.querySelectorAll('[data-srv]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(S.score.blue||S.score.red)return;S.server=b.dataset.srv;save();render()});
 $('swapBtn').onclick=()=>{S.left=other(S.left);save();render();log(t('lSwap'))};
 $('flipBtn').onclick=()=>{M.flip=!M.flip;save();render()};
-$('newBtn').onclick=()=>{const srv=S.server,left=S.left;hist.push({s:JSON.stringify(S),team:null});S=fresh();S.server=srv;S.left=left;save();render();log(t('lNew'))};
+$('newBtn').onclick=()=>{const left=S.left;hist.push({s:JSON.stringify(S),team:null});S=fresh();S.left=left;save();render();log(t('lNew'))};
 
 const bind=(id,key)=>{const s=$('s'+id),v=$('v'+id);s.value=cfg[key];v.textContent=cfg[key];s.oninput=()=>{cfg[key]=parseFloat(s.value);v.textContent=s.value;save()}};
 bind('Hold','hold');bind('Conf','conf');bind('Cool','cool');bind('Fps','fps');bind('Vis','vis');bind('Min','minSize');

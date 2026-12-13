@@ -7,8 +7,8 @@
 <style>
 :root{--blue:#2f6fe4;--red:#e5484d;--srv:#ffd23f;--det:#39e07a;--bg:#0e1512;--ink:#fff}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button,select{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#ffffff22;color:#fff}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:clamp(15px,3vmin,30px)/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input[type=text]{font:inherit;font-weight:600;min-height:2.9em;padding:0 1em;border-radius:10px;border:0;background:#ffffff22;color:#fff}
 button.on{background:#fff;color:#111}
 button.go{background:var(--det);color:#06210f}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -19,14 +19,15 @@ button.go{background:var(--det);color:#06210f}
 <!-- 開始畫面 -->
 <style>
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);padding:24px;text-align:center;z-index:20}
-#start p{max-width:560px;color:#9fb0a8}
+#start p{max-width:32em;color:#9fb0a8}
+#start h1{font-size:1.6em}
 #start b{color:#fff}
 </style>
 <div id="start">
-  <h1 style="font-size:24px" data-i="title"></h1>
+  <h1 data-i="title"></h1>
   <p data-i="intro"></p>
   <button class="go" id="goBtn" data-i="open"></button>
-  <p id="loadMsg" style="font-size:13px"></p>
+  <p id="loadMsg" style="font-size:.85em"></p>
 </div>
 
 <!-- 計分板 -->
@@ -37,7 +38,7 @@ button.go{background:var(--det);color:#06210f}
 .cell{position:relative;z-index:2;display:flex;align-items:center;padding:0 max(34px,env(safe-area-inset-right)) 0 max(34px,env(safe-area-inset-left))}
 .cell.top{border-bottom:2px dashed #ffffff55}
 #hL .cell{justify-content:flex-start}#hR .cell{justify-content:flex-end}
-.ltr{font-size:clamp(28px,7vw,64px);font-weight:900;color:#111;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%}
+.ltr{font-size:clamp(28px,11vmin,150px);font-weight:900;color:#111;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%}
 .ltr.srv{background:var(--srv)}
 .ltr.rcv{box-shadow:0 0 0 4px #ffffffcc}
 .num{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font-size:clamp(120px,34vw,360px);font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 4px 18px #0003}
@@ -45,12 +46,12 @@ button.go{background:var(--det);color:#06210f}
 .half[data-s=seen]{box-shadow:inset 0 0 0 4px var(--det)}
 .half[data-s=hold]{box-shadow:inset 0 0 0 12px var(--det),inset 0 0 40px var(--det)}
 .half[data-s=fire]{box-shadow:inset 0 0 0 20px var(--det),inset 0 0 120px var(--det)}
-.det{position:absolute;left:20%;right:20%;bottom:max(14px,env(safe-area-inset-bottom));height:8px;border-radius:4px;background:#0003;overflow:hidden;pointer-events:none}
+.det{position:absolute;left:20%;right:20%;bottom:max(14px,env(safe-area-inset-bottom));height:clamp(8px,1.6vmin,18px);border-radius:4px;background:#0003;overflow:hidden;pointer-events:none}
 .det i{display:block;height:100%;width:0;background:var(--det)}
-.st{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center;font-size:13px;color:#ffffffcc;pointer-events:none}
-#games{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#111;color:#fff;font-weight:700;padding:2px 10px;border-radius:8px;font-size:14px;z-index:3;pointer-events:none;white-space:nowrap}
+.st{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center;font-size:.9em;color:#ffffffcc;pointer-events:none}
+#games{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#111;color:#fff;font-weight:700;padding:.15em .7em;border-radius:.5em;font-size:.95em;z-index:3;pointer-events:none;white-space:nowrap}
 #tools{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:3}
-#tools button{min-height:40px;padding:0 12px;background:#111c}
+#tools button{min-height:2.6em;padding:0 .8em;background:#111c}
 </style>
 <div id="board">
   <div class="half" id="hL"><div class="cell top"><span class="ltr"></span></div><div class="cell bot"><span class="ltr"></span></div><div class="num">0</div><div class="det"><i></i></div><div class="st"></div></div>
@@ -58,10 +59,10 @@ button.go{background:var(--det);color:#06210f}
 </div>
 <div id="games"></div>
 <style>
-#who{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:#111e;border-radius:16px;padding:12px 14px;text-align:center;display:none;box-shadow:0 8px 30px #0006}
+#who{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:#111e;border-radius:16px;padding:.8em 1em;font-size:1.15em;text-align:center;display:none;box-shadow:0 8px 30px #0006}
 #who div{font-weight:700;margin-bottom:8px}
 #who .row{display:flex;gap:8px}
-#who button{min-width:84px;border:3px solid transparent}
+#who button{min-width:5.5em;border:3px solid transparent}
 #who [data-srv=blue]{background:var(--blue)}#who [data-srv=red]{background:var(--red)}
 #who button.on{border-color:var(--srv);color:#fff}
 </style>
@@ -74,11 +75,11 @@ button.go{background:var(--det);color:#06210f}
 body:not(.setup) #stage{left:0;top:0;width:2px;height:2px;inset:auto;opacity:.01;pointer-events:none}
 #mir{position:absolute;inset:0;transform:scaleX(-1)}
 #mir video,#mir canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#hud{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));font:12px/1.35 ui-monospace,monospace;background:#000a;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre}
-#hint{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:8px;font-size:15px;font-weight:600;pointer-events:none;text-align:center}
+#hud{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));font:.8em/1.35 ui-monospace,monospace;background:#000a;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre}
+#hint{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#000c;padding:.4em .8em;border-radius:8px;font-weight:600;pointer-events:none;text-align:center}
 #sbar{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px}
 #sbar button{background:#000b}#sbar .go{background:var(--det)}
-#sbar label{display:flex;align-items:center;gap:6px;background:#000b;border-radius:10px;padding:0 10px;font-size:13px}
+#sbar label{display:flex;align-items:center;gap:6px;background:#000b;border-radius:10px;padding:0 .7em;font-size:.9em}
 body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none}
 </style>
 <div id="stage">
@@ -98,7 +99,7 @@ body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none
 <style>
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000c;gap:10px;text-align:center;z-index:15}
 .ov b{font-size:clamp(36px,8vw,80px)}
-.ov small{color:#ccc;font-size:16px}
+.ov small{color:#ccc;font-size:1.05em}
 .ov .row{display:flex;gap:8px}
 </style>
 <div class="ov" id="confirm"><b id="cText"></b><small id="cSub"></small><button id="cCancel" data-i="cancel"></button></div>
@@ -106,12 +107,13 @@ body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none
 
 <!-- 設定面板 -->
 <style>
-#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;overflow:auto;background:#17211c;border-radius:14px;padding:14px;display:none;z-index:16;font-size:14px}
-#panel h3{font-size:14px;color:#9fb0a8;margin:10px 0 6px}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,94vw);max-height:90vh;overflow:auto;background:#17211c;border-radius:14px;padding:1em;display:none;z-index:16;font-size:.95em}
+#panel h3{font-size:1em;color:#9fb0a8;margin:10px 0 6px}
 #panel .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
 #panel label.sl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
 #panel input[type=range]{flex:1}
-#log{margin-top:8px;font:11px/1.4 ui-monospace,monospace;color:#bcd;white-space:pre-wrap;max-height:22vh;overflow:auto}
+#voiceBtn.on{background:var(--det);color:#06210f}
+#log{margin-top:8px;font:.75em/1.4 ui-monospace,monospace;color:#bcd;white-space:pre-wrap;max-height:22vh;overflow:auto}
 </style>
 <div id="panel">
   <h3 data-i="match"></h3>
@@ -124,7 +126,14 @@ body:not(.setup) #hud,body:not(.setup) #hint,body:not(.setup) #sbar{display:none
   <label class="sl"><span data-i="fps"></span> <input type="range" id="sFps" min="2" max="30" step="1"><span id="vFps"></span></label>
   <label class="sl"><span data-i="vis"></span> <input type="range" id="sVis" min="0.2" max="0.9" step="0.05"><span id="vVis"></span></label>
   <div class="row"><span data-i="model"></span> <select id="sModel"><option value="full" data-i="mFull"></option><option value="lite" data-i="mLite"></option><option value="heavy" data-i="mHeavy"></option></select></div>
+  <h3 data-i="voice"></h3>
+  <div class="row" id="vRow"><button id="voiceBtn"></button><span id="vStat" style="color:#9fb0a8"></span></div>
+  <div id="vBox">
+    <div class="row" style="flex-wrap:nowrap"><span data-i="kw" style="white-space:nowrap"></span><input type="text" id="sWords" style="flex:1;min-width:0;background:#ffffff18;color:#fff;border:0;border-radius:10px"></div>
+    <div id="heard" style="color:#cfe;min-height:1.4em"></div>
+  </div>
   <div class="row"><button id="closeBtn" class="go" data-i="close"></button></div>
+  <div id="devInfo" style="color:#9fb0a8;font-size:.85em"></div>
   <div id="log"></div>
 </div>
 
@@ -137,7 +146,7 @@ const T={
 zh:{title:'羽球姿勢計分',intro:'手機橫放在球場側邊（網柱附近），前鏡頭朝向球場。<br>贏球的人<b>雙手舉高過頭</b> 1.5 秒 = 那一邊 +1；<b>頭上交叉 X</b> 1.5 秒 = 回上一分。',open:'開啟相機',
  resetLine:'重設分界線',resetPoly:'重設場地範圍',noPoly:'不限範圍',minBody:'最小人體',play:'開始比賽 ▶',cancel:'取消',undoPoint:'↶ 回上一分',
  match:'比賽',points:'分數',singles:'單打',doubles:'雙打',whoServes:'誰先發球？',blue:'藍',red:'紅',swap:'換邊',flip:'站位上下對調',newMatch:'新比賽',
- detect:'偵測',hold:'維持秒數',conf:'確認倒數',cool:'冷卻秒數',fps:'偵測頻率 fps',vis:'信心門檻',model:'模型',mFull:'full（遠距較準）',mLite:'lite（省電）',mHeavy:'heavy（最準最慢）',close:'關閉',
+ detect:'偵測',hold:'維持秒數',conf:'確認倒數',cool:'冷卻秒數',fps:'偵測頻率 fps',vis:'信心門檻',model:'模型',mFull:'full（遠距較準）',mLite:'lite（省電）',mHeavy:'heavy（最準最慢）',close:'關閉',voice:'語音確認',vOn:'語音：開',vOff:'語音：關',kw:'關鍵詞',heard:'聽到：{x}',vUnsup:'此瀏覽器不支援語音辨識',vIdle:'待命（有人舉手時開始聽）',vListen:'聆聽中…',vCont:'持續聆聽中',vTap:'請再點一次「語音」按鈕啟動',vErr:'錯誤：{e}',device:'裝置：{d} · {o} · {b}',dPhone:'手機',dTablet:'平板',dDesktop:'電腦',lHeard:'聽到關鍵詞：{x}',sVoice:'語音',
  team_blue:'藍方',team_red:'紅方',games:'局數 藍 {b} : {r} 紅',score:'藍 {b} : {r} 紅',winGame:'{t}贏得本局',winMatch:'{t}贏得比賽',nextGame:'下一局（換邊）',
  raising:'舉手中…',crossing:'交叉中…',cooling:'冷卻中',confirmQ:'{t} +1？',confirmSub:'{n} 秒後確認 · 雙手交叉 X 可取消',
  hLine:'① 點球網兩端（網柱底部）{n}/2',hPoly:'② 點自己場地的四個角 {n}/4（或按「不限範圍」）',hDone:'設定完成 · 灰色骨架 = 被忽略的人',
@@ -148,7 +157,7 @@ zh:{title:'羽球姿勢計分',intro:'手機橫放在球場側邊（網柱附近
 en:{title:'Badminton Gesture Scorer',intro:'Place the phone sideways at the edge of the court (near the net post), front camera facing the court.<br>The rally winner <b>raises both arms overhead</b> for 1.5 s = +1 for that side; <b>crossed arms (X) overhead</b> for 1.5 s = undo last point.',open:'Open camera',
  resetLine:'Reset net line',resetPoly:'Reset court area',noPoly:'No area limit',minBody:'Min body size',play:'Start match ▶',cancel:'Cancel',undoPoint:'↶ Undo point',
  match:'Match',points:'Points',singles:'Singles',doubles:'Doubles',whoServes:'Who serves first?',blue:'Blue',red:'Red',swap:'Switch ends',flip:'Flip positions',newMatch:'New match',
- detect:'Detection',hold:'Hold time (s)',conf:'Confirm countdown',cool:'Cooldown (s)',fps:'Detection fps',vis:'Confidence',model:'Model',mFull:'full (better at distance)',mLite:'lite (saves battery)',mHeavy:'heavy (most accurate, slowest)',close:'Close',
+ detect:'Detection',hold:'Hold time (s)',conf:'Confirm countdown',cool:'Cooldown (s)',fps:'Detection fps',vis:'Confidence',model:'Model',mFull:'full (better at distance)',mLite:'lite (saves battery)',mHeavy:'heavy (most accurate, slowest)',close:'Close',voice:'Voice confirm',vOn:'Voice: on',vOff:'Voice: off',kw:'Keywords',heard:'Heard: {x}',vUnsup:'Speech recognition not supported in this browser',vIdle:'Standby (listens when a hand is up)',vListen:'Listening…',vCont:'Listening continuously',vTap:'Tap the Voice button again to start',vErr:'Error: {e}',device:'Device: {d} · {o} · {b}',dPhone:'Phone',dTablet:'Tablet',dDesktop:'Computer',lHeard:'Keyword heard: {x}',sVoice:'voice',
  team_blue:'Blue',team_red:'Red',games:'Games Blue {b} : {r} Red',score:'Blue {b} : {r} Red',winGame:'{t} wins the game',winMatch:'{t} wins the match',nextGame:'Next game (switch ends)',
  raising:'Arms up…',crossing:'Crossing…',cooling:'Cooldown',confirmQ:'{t} +1?',confirmSub:'Confirming in {n}s · cross arms (X) to cancel',
  hLine:'① Tap both ends of the net (base of each post) {n}/2',hPoly:'② Tap the 4 corners of your court {n}/4 (or "No area limit")',hDone:'Setup done · grey skeleton = ignored',
@@ -166,7 +175,7 @@ const $=id=>document.getElementById(id);
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 const KEY='bgs-v3';
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
-const cfg=Object.assign({hold:1.5,conf:3,cool:3,fps:10,vis:0.5,model:'full',minSize:0.06},saved.cfg||{});
+const cfg=Object.assign({hold:1.5,conf:3,cool:3,fps:10,vis:0.5,model:'full',minSize:0.06,voice:false,words:'得分,加分,point,score'},saved.cfg||{});
 const M=Object.assign({mode:21,doubles:1,flip:false},saved.M||{});
 let line=saved.line||null;     // [{x,y},{x,y}] 顯示座標
 let poly=saved.poly||null;     // 4 點場地範圍，null = 不限
@@ -305,6 +314,7 @@ $('goBtn').onclick=async()=>{
     await loadModel();
     try{await navigator.wakeLock?.request('screen')}catch(e){log(t('lWake'))}
     $('start').style.display='none';
+    if(cfg.voice)voiceOn(true);
     if(step==='done')document.body.classList.remove('setup');
     hint();requestAnimationFrame(loop);
   }catch(e){$('loadMsg').textContent=t('fail',{m:e.message});$('goBtn').disabled=false}
@@ -317,11 +327,13 @@ function classify(p){
   if(![0,11,12,13,14,15,16].every(i=>vis(p,i,cfg.vis)))return null;
   const nose=p[0],sL=p[11],sR=p[12],eL=p[13],eR=p[14],wL=p[15],wR=p[16];
   const sw=Math.abs(sL.x-sR.x)||.01;
-  const up=wL.y<nose.y&&wR.y<nose.y&&wL.y<eL.y&&wR.y<eR.y&&eL.y<sL.y+sw*.3&&eR.y<sR.y+sw*.3;
-  if(!up)return null;
-  const crossed=Math.sign(wL.x-wR.x)!==Math.sign(sL.x-sR.x);
-  if(crossed&&Math.hypot(wL.x-wR.x,wL.y-wR.y)<sw*1.2)return 'X';
-  if(!crossed&&Math.abs(wL.x-wR.x)>sw*.9)return 'Y';
+  const upL=wL.y<nose.y&&wL.y<eL.y,upR=wR.y<nose.y&&wR.y<eR.y;
+  if(upL&&upR&&eL.y<sL.y+sw*.3&&eR.y<sR.y+sw*.3){
+    const crossed=Math.sign(wL.x-wR.x)!==Math.sign(sL.x-sR.x);
+    if(crossed&&Math.hypot(wL.x-wR.x,wL.y-wR.y)<sw*1.2)return 'X';
+    if(!crossed&&Math.abs(wL.x-wR.x)>sw*.9)return 'Y';
+  }
+  if(upL||upR)return 'H';   // 單手（或不標準的雙手）舉高：只用在語音確認
   return null;
 }
 function footOf(p){
@@ -339,6 +351,66 @@ function sideOf(p){
   return f.x<lx?'L':'R';
 }
 
+// ================= 語音 =================
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false,recWant=false,recMode='demand',recBlocked=false,lastKw=0,lastHand=0,lastStart=0;
+const handSeen={L:0,R:0};
+const kws=()=>cfg.words.split(/[,，、;；]+/).map(w=>w.toLowerCase().replace(/\s+/g,'')).filter(Boolean);
+const vStat=(k,v)=>{$('vStat').textContent=t(k,v)};
+function makeRec(){
+  rec=new SR();rec.lang=LANG==='zh'?'zh-TW':(navigator.language||'en-US');rec.continuous=true;rec.interimResults=true;
+  rec.onstart=()=>{recOn=true;vStat(recMode==='cont'?'vCont':'vListen')};
+  rec.onresult=e=>{
+    let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+    $('heard').textContent=t('heard',{x:txt});
+    const norm=txt.toLowerCase().replace(/\s+/g,'');
+    if(kws().some(w=>norm.includes(w))){lastKw=performance.now();log(t('lHeard',{x:txt}))}
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      if(recMode==='demand'){recMode='cont';recBlocked=true;vStat('vTap')}   // 不能自動啟動：改成點按鈕後持續聽
+      else{recBlocked=true;vStat('vErr',{e:e.error})}
+    }else if(e.error!=='no-speech'&&e.error!=='aborted')vStat('vErr',{e:e.error});
+  };
+  rec.onend=()=>{recOn=false;if(!cfg.voice||recBlocked)return;if(recMode==='cont'||recWant)safeStart();else vStat('vIdle')};
+}
+function safeStart(){
+  if(!rec||recOn||recBlocked)return;const n=performance.now();if(n-lastStart<500)return;lastStart=n;
+  try{rec.start()}catch(e){}
+}
+function voiceOn(fromTap){                    // fromTap：使用者點擊，可以合法啟動麥克風
+  if(!SR)return;if(!rec)makeRec();
+  if(fromTap)recBlocked=false;
+  vStat(recMode==='cont'?'vCont':'vIdle');
+  if(fromTap||recMode==='cont')safeStart();
+}
+function voiceOff(){recWant=false;try{rec?.abort()}catch(e){}recOn=false}
+function renderVoice(){
+  const b=$('voiceBtn');b.textContent=t(cfg.voice?'vOn':'vOff');b.classList.toggle('on',cfg.voice);
+  $('vBox').style.display=cfg.voice?'block':'none';
+}
+if(!SR){$('voiceBtn').style.display='none';vStat('vUnsup');$('vBox').style.display='none';cfg.voice=false}
+else{
+  renderVoice();
+  $('voiceBtn').onclick=()=>{
+    if(cfg.voice&&recBlocked&&recMode==='cont'){voiceOn(true);return}   // 被擋時再點一次＝啟動持續聆聽
+    cfg.voice=!cfg.voice;save();renderVoice();
+    if(cfg.voice)voiceOn(true);else{voiceOff();$('vStat').textContent=''}
+  };
+}
+$('sWords').value=cfg.words;$('sWords').oninput=e=>{cfg.words=e.target.value;save()};
+
+// 裝置資訊（方便回報）
+{
+  const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+  const iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch),iOS=iPad||/iPhone|iPod/.test(ua),android=/Android/.test(ua);
+  const short=Math.min(screen.width,screen.height);
+  const type=iPad||(android&&!/Mobile/.test(ua))||(touch&&short>=600)?'dTablet':(iOS||android||/Mobile/.test(ua))?'dPhone':'dDesktop';
+  const os=iPad?'iPadOS':iOS?'iOS':android?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':'Other';
+  const br=/CriOS/.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/EdgiOS|Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Other';
+  $('devInfo').textContent=t('device',{d:t(type),o:os,b:br})+` · ${screen.width}×${screen.height}`;
+}
+
 // ================= 手勢 → 計分 =================
 const track={L:{g:null,since:0,seen:0},R:{g:null,since:0,seen:0}};
 let pending=null,coolUntil=0;const GAP=350;
@@ -351,6 +423,21 @@ function stepDetect(now){
     if(g){if(tr.g!==g){tr.g=g;tr.since=now}tr.seen=now}else if(tr.g&&now-tr.seen>GAP)tr.g=null;
   }
   const prog=s=>track[s].g?Math.min(1,(now-track[s].since)/(cfg.hold*1000)):0;
+  // 語音：有人舉手（單手或雙手）時聽，聽到關鍵詞就立即加分
+  for(const s of ['L','R'])if(seen[s].has('Y')||seen[s].has('H'))handSeen[s]=now;
+  const handUp=s=>now-handSeen[s]<1200;
+  if(cfg.voice&&rec){
+    if(handUp('L')||handUp('R'))lastHand=now;
+    if(recMode==='demand'){recWant=now-lastHand<3000;if(recWant&&!recOn)safeStart();else if(!recWant&&recOn){try{rec.stop()}catch(e){}}}
+    if(now-lastKw<2500){
+      const sides=['L','R'].filter(handUp);
+      if(sides.length===1){
+        const sd=sides[0];lastKw=0;
+        if(pending){if(pending.side===sd){pending=null;$('confirm').style.display='none';coolUntil=now+cfg.cool*1000;track.L.g=track.R.g=null;rally(teamAt(sd),t('sVoice'))}}
+        else if(now>=coolUntil&&!S.over){coolUntil=now+cfg.cool*1000;track.L.g=track.R.g=null;rally(teamAt(sd),t('sVoice'))}
+      }
+    }
+  }
   if(pending){
     for(const s of ['L','R'])if(track[s].g==='X'&&prog(s)>=1){track[s].g=null;cancelPending(t('sX'));break}
     if(pending){
@@ -369,9 +456,10 @@ function stepDetect(now){
   }
   for(const s of ['L','R']){
     const h=$('h'+s),g=track[s].g;
-    h.dataset.s=now<fire[s]?'fire':g?'hold':count[s]?'seen':'none';
+    const hu=cfg.voice&&now-handSeen[s]<1200;
+    h.dataset.s=now<fire[s]?'fire':g||hu?'hold':count[s]?'seen':'none';
     h.querySelector('.det i').style.width=(prog(s)*100)+'%';
-    h.querySelector('.st').textContent=g==='Y'?t('raising'):g==='X'?t('crossing'):now<coolUntil?t('cooling'):'';
+    h.querySelector('.st').textContent=g==='Y'||hu?t('raising'):g==='X'?t('crossing'):now<coolUntil?t('cooling'):'';
   }
 }
 
